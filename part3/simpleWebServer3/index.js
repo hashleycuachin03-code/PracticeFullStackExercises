@@ -3,6 +3,8 @@ const http = require('http')
 const express = require('express')
 const app = express()
 //const cors = require('cors')<--
+require('dotenv').config();
+const Note = require('./models/note')
 
 //middlewares:
 //cross origin resource sharing. allow sharing in different ports. 5173 => 3001
@@ -48,9 +50,11 @@ const App = http.createServer((request, response) => {
 app.get('/', (request, response) => {
     response.send('<h1> Hello World!</h1>')
 })
-// get notes from backend index.js 
+// get notes from backend index.js and connection to db 
 app.get('/api/notes', (request, response) => {
-    response.send(notes)
+    Note.find({}).then(notes => {
+        response.send(notes)
+    })
 })
 //defines an event handler that handles HTTP GET requests made to the notes path of the application
 app.get('/api/notes/:id', (request, response) => {
@@ -101,7 +105,7 @@ app.post('/api/notes', (request, response) => {
 
 //start the server and listen on port 3001
 //bind the http server assigned to the app variable.
-const PORT = process.env.PORT || 3001
+const PORT = process.env.PORT
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
 })
