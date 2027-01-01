@@ -15,7 +15,16 @@ const Note = require('./models/note')
 app.use(express.static('dist'))
 //without json parser the body property would be undefined
 app.use(express.json())
-app.use(requestLogger) // request.body is undefined!
+
+const requestLogger = (request, response, next) => {
+    console.log('Method:', request.method)
+    console.log('Path:  ', request.path)
+    console.log('Body:  ', request.body)
+    console.log('---')
+    next()
+}
+
+app.use(requestLogger)
 
 app.post('/api/notes', (request, response) => {
   const body = request.body
@@ -66,8 +75,6 @@ const App = http.createServer((request, response) => {
 const unknownEndpoint = (request, response) => {
     response.status(404).send({error: 'unknown endpoint'})
 }
-// handler of requests with unknown endpoint
-app.use(unknownEndpoint)
 
 //two routes:
 //defines an event handler that is used to handle HTTP GET requests made to the application's / root
@@ -102,8 +109,6 @@ const errorHandler = (error, request, response, next) => {
     next(error)
 }
 
-app.use(errorHandler)
-
 app.delete('/api/notes/:id', (request, response) => {
     const id = request.params.id
     notes = notes.filter(note => note.id !== id)
@@ -137,6 +142,10 @@ app.put('/api/notes/:id', (request, response, next ) => {
     })
     .catch(error => next(error))
 })
+
+// Keep fallback middleware after the application routes.
+app.use(unknownEndpoint)
+app.use(errorHandler)
 
 const generatedId = () => {
     const maxId = notes.length > 0
