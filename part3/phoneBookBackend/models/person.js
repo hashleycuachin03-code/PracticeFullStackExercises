@@ -5,10 +5,16 @@ const personSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
+    minlength: 3,
   },
   number: {
     type: String,
     required: true,
+    minlength: 8,
+    validate: {
+      validator: number => /^\d{2,3}-\d+$/.test(number),
+      message: 'Phone number must consist of two or three digits, a hyphen, and digits',
+    },
   },
   important: {
     type: Boolean,

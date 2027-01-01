@@ -99,6 +99,65 @@ test('PUT updates an entry and returns the saved person', async () => {
   }
 })
 
+test('POST rejects names shorter than three characters', async () => {
+  const originalFindOne = Person.findOne
+  Person.findOne = async () => null
+
+  try {
+    const response = await request('POST', '/api/persons', {
+      name: 'Al',
+      number: '09-123456',
+    })
+
+    assert.equal(response.status, 400)
+    assert.match(JSON.parse(response.body).error, /minimum allowed length/i)
+  } finally {
+    Person.findOne = originalFindOne
+  }
+})
+
+test('POST rejects phone numbers that do not match the required format', async () => {
+  const originalFindOne = Person.findOne
+  Person.findOne = async () => null
+
+  try {
+    const response = await request('POST', '/api/persons', {
+      name: 'Ada Lovelace',
+      number: '12345678',
+    })
+
+    assert.equal(response.status, 400)
+    assert.match(JSON.parse(response.body).error, /phone number must consist/i)
+  } finally {
+    Person.findOne = originalFindOne
+  }
+})
+
+test('phone number validation rejects invalid formats', async () => {
+  for (const number of ['12345678', '1-22334455', '10-22-334455']) {
+    const person = new Person({ name: 'Ada Lovelace', number })
+    await assert.rejects(person.validate(), error => {
+      assert.match(error.errors.number.message, /phone number must consist/i)
+      return true
+    })
+  }
+})
+
+test('phone number validation requires at least eight characters', async () => {
+  const person = new Person({ name: 'Ada Lovelace', number: '12-1234' })
+  await assert.rejects(person.validate(), error => {
+    assert.match(error.errors.number.message, /minimum allowed length \(8\)/i)
+    return true
+  })
+})
+
+test('phone number validation accepts correctly formatted numbers', async () => {
+  for (const number of ['09-1234556', '040-22334455']) {
+    const person = new Person({ name: 'Ada Lovelace', number })
+    await person.validate()
+  }
+})
+
 test('database cast errors are handled by the error middleware', async () => {
   const original = Person.findById
   Person.findById = async () => {

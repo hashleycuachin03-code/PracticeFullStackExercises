@@ -60,9 +60,9 @@ const App = () => {
               type: 'success'
             })
           })
-          .catch(() => {
+          .catch(error => {
             setNotification({
-              message: `${existingPerson.name} was already removed from the server`,
+              message: error.response?.data?.error || `${existingPerson.name} was already removed from the server`,
               type: 'error'
             })
           })
@@ -80,9 +80,9 @@ const App = () => {
           type: 'success'
         })
       })
-      .catch(() => {
+      .catch(error => {
         setNotification({
-          message: 'The person could not be added to the phonebook',
+          message: error.response?.data?.error || 'The person could not be added to the phonebook',
           type: 'error'
         })
       })
