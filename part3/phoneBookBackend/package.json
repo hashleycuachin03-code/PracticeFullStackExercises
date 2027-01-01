@@ -9,11 +9,18 @@
   "scripts": {
     "start": "node --env-file=key.env index.js",
     "dev": "node --watch --env-file=key.env index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "lint": "eslint ."
   },
   "dependencies": {
     "express": "^5.2.1",
     "mongoose": "^9.10.1",
     "morgan": "^1.12.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }
