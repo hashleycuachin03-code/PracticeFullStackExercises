@@ -7,9 +7,9 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "node --watch index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node --env-file=key.env index.js",
+    "dev": "node --watch --env-file=key.env index.js",
+    "test": "node --test"
   },
   "dependencies": {
     "express": "^5.2.1",
